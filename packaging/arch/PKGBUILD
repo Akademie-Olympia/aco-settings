@@ -1,0 +1,37 @@
+# Native app: built from source with cargo, following the Arch Rust package guidelines.
+pkgname=aco-arch-dotfiles-settings
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='ACO Einstellungen: native settings app (GTK 4, libadwaita) for the ACO desktop'
+arch=('x86_64' 'aarch64')
+url='https://github.com/Akademie-Olympia/aco-settings'
+license=('MIT')
+depends=('gtk4' 'libadwaita' 'glibc' 'gcc-libs' 'aco-arch-dotfiles-aco-theme' 'aco-arch-dotfiles-hypr')
+makedepends=('cargo' 'git')
+optdepends=('networkmanager: WLAN page'
+            'bluez-utils: Bluetooth page'
+            'wireplumber: sound page'
+            'power-profiles-daemon: energy modes'
+            'pciutils: graphics on the System page'
+            'xdg-user-dirs: default screenshot folder')
+source=("aco-settings::git+https://github.com/Akademie-Olympia/aco-settings.git#branch=main")
+sha256sums=('SKIP')
+
+prepare() {
+    cd aco-settings
+    export RUSTUP_TOOLCHAIN=stable
+    cargo fetch --locked --target "$(rustc -vV | sed -n 's/host: //p')"
+}
+
+build() {
+    cd aco-settings
+    export RUSTUP_TOOLCHAIN=stable CARGO_TARGET_DIR=target
+    cargo build --frozen --release
+}
+
+package() {
+    cd aco-settings
+    install -Dm755 target/release/aco-settings "$pkgdir/usr/bin/aco-settings"
+    install -Dm644 data/org.aco.Settings.desktop "$pkgdir/usr/share/applications/org.aco.Settings.desktop"
+    install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

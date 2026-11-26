@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Einstellungen
+GenericName=Systemeinstellungen
+Comment=Bildschirme, Ton, WLAN, Bluetooth, Darstellung, Bildschirmfotos und mehr
+Exec=aco-settings
+Icon=preferences-system
+Terminal=false
+Categories=Settings;DesktopSettings;GTK;
+Keywords=Monitor;Display;Sound;Audio;Wifi;Bluetooth;Theme;Wallpaper;Screenshot;Power;
+StartupNotify=true
