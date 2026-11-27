@@ -6,7 +6,7 @@ pkgdesc='ACO Einstellungen: native settings app (GTK 4, libadwaita) for the ACO 
 arch=('x86_64' 'aarch64')
 url='https://github.com/Akademie-Olympia/aco-settings'
 license=('MIT')
-depends=('gtk4' 'libadwaita' 'glibc' 'gcc-libs' 'aco-arch-dotfiles-aco-theme' 'aco-arch-dotfiles-hypr')
+depends=('gtk4' 'libadwaita' 'glibc' 'gcc-libs' 'hyprland' 'aco-arch-dotfiles-aco-theme')
 makedepends=('cargo' 'git')
 optdepends=('networkmanager: WLAN page'
             'bluez-utils: Bluetooth page'
@@ -15,6 +15,7 @@ optdepends=('networkmanager: WLAN page'
             'pciutils: graphics on the System page'
             'xdg-user-dirs: default screenshot folder')
 source=("aco-settings::git+https://github.com/Akademie-Olympia/aco-settings.git#branch=main")
+options=('!debug')
 sha256sums=('SKIP')
 
 prepare() {
