@@ -217,8 +217,8 @@ pub fn build() -> gtk::Widget {
 fn accent_button(name: &str, label: &str, color: &str) -> gtk::Button {
     let rgba = gtk::gdk::RGBA::parse(color).unwrap_or(gtk::gdk::RGBA::BLACK);
     let area = gtk::DrawingArea::builder()
-        .content_width(24)
-        .content_height(18)
+        .content_width(22)
+        .content_height(22)
         .build();
     area.set_draw_func(move |_, cr, width, height| {
         cr.set_source_rgba(
@@ -227,7 +227,13 @@ fn accent_button(name: &str, label: &str, color: &str) -> gtk::Button {
             rgba.blue().into(),
             1.0,
         );
-        cr.rectangle(0.0, 0.0, f64::from(width), f64::from(height));
+        cr.arc(
+            f64::from(width) / 2.0,
+            f64::from(height) / 2.0,
+            f64::from(width.min(height)) / 2.0,
+            0.0,
+            std::f64::consts::TAU,
+        );
         let _ = cr.fill();
     });
     gtk::Button::builder()
