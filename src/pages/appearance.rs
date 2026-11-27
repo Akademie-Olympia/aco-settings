@@ -50,6 +50,14 @@ fn labels(options: &[(&'static str, &'static str)]) -> Vec<&'static str> {
 
 /// Run `aco-theme args…` in the background and report the result as a toast.
 fn apply(widget: &impl IsA<gtk::Widget>, args: Vec<String>) {
+    apply_then(widget, args, |_| {});
+}
+
+fn apply_then(
+    widget: &impl IsA<gtk::Widget>,
+    args: Vec<String>,
+    updated: impl FnOnce(bool) + 'static,
+) {
     let widget = widget.clone().upcast::<gtk::Widget>();
     widgets::toast(&widget, "Wird angewendet …");
     sys::background(
@@ -58,9 +66,11 @@ fn apply(widget: &impl IsA<gtk::Widget>, args: Vec<String>) {
             sys::run("aco-theme", &args)
         },
         move |result| {
+            let ok = result.is_ok();
             if let Err(e) = result {
                 widgets::toast(&widget, &format!("Fehler: {e}"));
             }
+            updated(ok);
         },
     );
 }
@@ -93,7 +103,7 @@ pub fn build() -> gtk::Widget {
         apply(row, vec!["--quiet".into(), "mode".into(), mode.into()]);
     });
     let transparency = widgets::switch(
-        "Transparenz",
+        "Transparenz für Leiste und Menüs",
         Some("Durchscheinende Leiste, Menüs und Terminals mit Unschärfe"),
         get("transparency") == "on",
     );
@@ -120,8 +130,41 @@ pub fn build() -> gtk::Widget {
         .margin_bottom(6)
         .build();
     let current = get("accent_name");
-    for (name, label) in ACCENTS {
-        flow.append(&accent_button(name, label, &get(name), *name == current));
+    for &(name, label) in ACCENTS {
+        let button = accent_button(name, label, &get(name));
+        if name == current {
+            button.add_css_class("aco-swatch-selected");
+        }
+        button.connect_clicked({
+            let flow = flow.downgrade();
+            move |button| {
+                let Some(flow) = flow.upgrade() else { return };
+                flow.set_sensitive(false);
+                apply_then(
+                    button,
+                    vec!["--quiet".into(), "accent".into(), name.into()],
+                    move |ok| {
+                        flow.set_sensitive(true);
+                        if !ok {
+                            return;
+                        }
+                        let mut next = flow.first_child();
+                        while let Some(row) = next {
+                            next = row.next_sibling();
+                            if let Some(swatch) = row.first_child() {
+                                let selected = swatch.widget_name() == name;
+                                if selected {
+                                    swatch.add_css_class("aco-swatch-selected");
+                                } else {
+                                    swatch.remove_css_class("aco-swatch-selected");
+                                }
+                            }
+                        }
+                    },
+                );
+            }
+        });
+        flow.append(&button);
     }
     accent_group.add(&flow);
 
@@ -171,46 +214,26 @@ pub fn build() -> gtk::Widget {
     super::page(&[&style, &accent_group, &bar, &more]).upcast()
 }
 
-/// A round colour swatch; the current accent carries a check mark.
-fn accent_button(name: &'static str, label: &str, color: &str, selected: bool) -> gtk::Button {
+fn accent_button(name: &str, label: &str, color: &str) -> gtk::Button {
     let rgba = gtk::gdk::RGBA::parse(color).unwrap_or(gtk::gdk::RGBA::BLACK);
     let area = gtk::DrawingArea::builder()
-        .content_width(32)
-        .content_height(32)
+        .content_width(24)
+        .content_height(18)
         .build();
     area.set_draw_func(move |_, cr, width, height| {
-        let (w, h) = (f64::from(width), f64::from(height));
-        cr.arc(
-            w / 2.0,
-            h / 2.0,
-            w.min(h) / 2.0 - 1.0,
-            0.0,
-            std::f64::consts::TAU,
-        );
         cr.set_source_rgba(
             rgba.red().into(),
             rgba.green().into(),
             rgba.blue().into(),
             1.0,
         );
+        cr.rectangle(0.0, 0.0, f64::from(width), f64::from(height));
         let _ = cr.fill();
-        if selected {
-            cr.set_source_rgba(1.0, 1.0, 1.0, 1.0);
-            cr.set_line_width(2.5);
-            cr.move_to(w * 0.3, h * 0.52);
-            cr.line_to(w * 0.45, h * 0.66);
-            cr.line_to(w * 0.71, h * 0.36);
-            let _ = cr.stroke();
-        }
     });
-    let button = gtk::Button::builder()
+    gtk::Button::builder()
+        .name(name)
         .child(&area)
         .tooltip_text(label)
-        .build();
-    button.add_css_class("flat");
-    button.add_css_class("circular");
-    button.connect_clicked(move |button| {
-        apply(button, vec!["--quiet".into(), "accent".into(), name.into()]);
-    });
-    button
+        .css_classes(["aco-swatch"])
+        .build()
 }
