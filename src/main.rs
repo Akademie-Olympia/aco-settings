@@ -42,7 +42,7 @@ fn present(app: &adw::Application, page: Option<&str>) {
         None => pages::build_window(app).upcast(),
     };
     if let Some(page) = page {
-        pages::select(&window, page);
+        pages::select(page);
     }
     window.present();
 }

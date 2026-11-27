@@ -23,6 +23,10 @@ aco-settings displays     # open a page directly: network bluetooth sound displa
                           # wallpaper windows notifications screenshots power about
 ```
 
+The sidebar groups settings by connections, workspace and device. Press Ctrl+F to focus the search field,
+type a page name or a term such as `Skalierung`, then press Enter to open the first result.
+At narrow widths, use the back button to return to the sidebar.
+
 ## Design
 
 - **Native and light**: no runtime besides GTK and libadwaita, which the desktop already has; started on demand, no

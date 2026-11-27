@@ -14,120 +14,174 @@ mod wallpaper;
 mod windows;
 
 use std::cell::RefCell;
-use std::rc::Rc;
 
 use adw::prelude::*;
+use gtk::{gio, glib};
 
 struct Page {
     id: &'static str,
+    section: &'static str,
     title: &'static str,
     icon: &'static str,
+    summary: &'static str,
+    keywords: &'static str,
     build: fn() -> gtk::Widget,
 }
 
 const PAGES: &[Page] = &[
     Page {
         id: "network",
+        section: "Verbindungen",
         title: "WLAN & Netzwerk",
         icon: "network-wireless-symbolic",
+        summary: "Netzwerkverbindungen und verfügbare WLANs verwalten.",
+        keywords: "wifi wlan internet verbindung ethernet lan",
         build: network::build,
     },
     Page {
         id: "bluetooth",
+        section: "Verbindungen",
         title: "Bluetooth",
         icon: "bluetooth-symbolic",
+        summary: "Geräte koppeln und Verbindungen verwalten.",
+        keywords: "kopfhörer maus tastatur koppeln",
         build: bluetooth::build,
     },
     Page {
-        id: "sound",
-        title: "Ton",
-        icon: "audio-volume-high-symbolic",
-        build: sound::build,
-    },
-    Page {
         id: "displays",
+        section: "Arbeitsplatz",
         title: "Bildschirme",
         icon: "video-display-symbolic",
+        summary: "Monitore anordnen und Arbeitsflächen einrichten.",
+        keywords: "monitor auflösung skalierung rotation spiegeln",
         build: displays::build,
     },
     Page {
         id: "appearance",
+        section: "Arbeitsplatz",
         title: "Darstellung",
         icon: "applications-graphics-symbolic",
+        summary: "Farben, Transparenz und Menüleiste anpassen.",
+        keywords: "theme design hell dunkel akzent stil farbe",
         build: appearance::build,
     },
     Page {
         id: "wallpaper",
+        section: "Arbeitsplatz",
         title: "Hintergrundbild",
         icon: "image-x-generic-symbolic",
+        summary: "Ein Bild für den Desktop auswählen.",
+        keywords: "wallpaper desktop hintergrund",
         build: wallpaper::build,
     },
     Page {
         id: "windows",
+        section: "Arbeitsplatz",
         title: "Fenster",
         icon: "view-grid-symbolic",
+        summary: "Festlegen, wie neue Fenster angeordnet werden.",
+        keywords: "kacheln tiling schwebend floating",
         build: windows::build,
     },
     Page {
+        id: "sound",
+        section: "Gerät",
+        title: "Ton",
+        icon: "audio-volume-high-symbolic",
+        summary: "Lautstärke, Lautsprecher und Mikrofon einstellen.",
+        keywords: "audio mikrofon lautsprecher eingabe ausgabe",
+        build: sound::build,
+    },
+    Page {
         id: "notifications",
+        section: "Gerät",
         title: "Mitteilungen",
         icon: "preferences-system-notifications-symbolic",
+        summary: "Mitteilungen und Ruhemodus steuern.",
+        keywords: "benachrichtigung nicht stören ruhe",
         build: notifications::build,
     },
     Page {
         id: "screenshots",
+        section: "Gerät",
         title: "Bildschirmfotos",
         icon: "camera-photo-symbolic",
+        summary: "Speicherort und Aktionen für Bildschirmfotos festlegen.",
+        keywords: "screenshot clipboard zwischenablage aufnahmen ordner",
         build: screenshots::build,
     },
     Page {
         id: "power",
+        section: "Gerät",
         title: "Energie",
         icon: "battery-good-symbolic",
+        summary: "Akkustand prüfen und Energieprofil wählen.",
+        keywords: "akku batterie strom leistung",
         build: power::build,
     },
     Page {
         id: "about",
+        section: "Gerät",
         title: "System",
         icon: "computer-symbolic",
+        summary: "Gerätedaten ansehen und einen Systembericht kopieren.",
+        keywords: "hardware version ram cpu gpu prozessor speicher",
         build: about::build,
     },
 ];
 
-/// The handles `select` needs to switch pages from outside (command line).
 struct Shell {
-    list: gtk::ListBox,
+    list: glib::WeakRef<gtk::ListBox>,
+    search: glib::WeakRef<gtk::SearchEntry>,
 }
 
 thread_local! {
-    static SHELL: RefCell<Option<Rc<Shell>>> = const { RefCell::new(None) };
+    static SHELL: RefCell<Option<Shell>> = const { RefCell::new(None) };
 }
 
 pub fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
-    let stack = gtk::Stack::builder()
-        .transition_type(gtk::StackTransitionType::Crossfade)
+    let stack = gtk::Stack::builder().vexpand(true).build();
+    let title = gtk::Label::builder()
+        .xalign(0.0)
+        .wrap(true)
+        .css_classes(["aco-page-title"])
         .build();
-    let content_page = adw::NavigationPage::builder()
-        .title("Einstellungen")
+    let summary = gtk::Label::builder()
+        .xalign(0.0)
+        .wrap(true)
+        .css_classes(["dim-label"])
         .build();
-    let content_view = adw::ToolbarView::new();
-    content_view.add_top_bar(&adw::HeaderBar::new());
+    let heading = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(4)
+        .css_classes(["aco-page-heading"])
+        .build();
+    heading.append(&title);
+    heading.append(&summary);
+    let heading = adw::Clamp::builder()
+        .maximum_size(624)
+        .tightening_threshold(624)
+        .css_classes(["aco-page-header"])
+        .child(&heading)
+        .build();
+    let body = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    body.add_css_class("aco-settings-body");
+    body.append(&heading);
+    body.append(&stack);
     let toasts = adw::ToastOverlay::new();
-    toasts.set_child(Some(&stack));
-    content_view.set_content(Some(&toasts));
-    content_page.set_child(Some(&content_view));
+    toasts.set_child(Some(&body));
 
     let list = gtk::ListBox::builder()
         .selection_mode(gtk::SelectionMode::Single)
+        .css_classes(["aco-navigation"])
         .build();
-    list.add_css_class("navigation-sidebar");
+    let search = gtk::SearchEntry::builder()
+        .placeholder_text("Einstellung suchen")
+        .css_classes(["aco-nav-search"])
+        .build();
+    let mut rows = Vec::new();
     for page in PAGES {
-        let row_box = gtk::Box::builder()
-            .spacing(12)
-            .margin_top(6)
-            .margin_bottom(6)
-            .margin_start(6)
-            .build();
+        let row_box = gtk::Box::builder().spacing(10).build();
         row_box.append(&gtk::Image::from_icon_name(page.icon));
         row_box.append(&gtk::Label::builder().label(page.title).xalign(0.0).build());
         let row = gtk::ListBoxRow::builder()
@@ -135,54 +189,176 @@ pub fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
             .name(page.id)
             .build();
         list.append(&row);
+        rows.push((row, page));
     }
-    let sidebar_view = adw::ToolbarView::new();
-    sidebar_view.add_top_bar(&adw::HeaderBar::new());
-    sidebar_view.set_content(Some(
+    list.set_header_func(|row, previous| {
+        let section = |row: &gtk::ListBoxRow| {
+            PAGES
+                .iter()
+                .find(|page| page.id == row.widget_name().as_str())
+                .map(|page| page.section)
+        };
+        let section_name = section(row);
+        if section_name != previous.and_then(section) {
+            row.set_header(Some(
+                &gtk::Label::builder()
+                    .label(section_name.unwrap_or_default())
+                    .xalign(0.0)
+                    .css_classes(["aco-nav-heading"])
+                    .build(),
+            ));
+        } else {
+            row.set_header(gtk::Widget::NONE);
+        }
+    });
+    let sidebar = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    sidebar.add_css_class("aco-rail");
+    sidebar.append(&search);
+    let empty = gtk::Label::builder()
+        .label("Keine passenden Einstellungen")
+        .wrap(true)
+        .justify(gtk::Justification::Center)
+        .css_classes(["dim-label"])
+        .margin_top(14)
+        .margin_start(12)
+        .margin_end(12)
+        .visible(false)
+        .build();
+    sidebar.append(&empty);
+    sidebar.append(
         &gtk::ScrolledWindow::builder()
+            .hscrollbar_policy(gtk::PolicyType::Never)
             .child(&list)
             .vexpand(true)
             .build(),
-    ));
-    let sidebar_page = adw::NavigationPage::builder()
-        .title("Einstellungen")
-        .child(&sidebar_view)
-        .build();
+    );
+
+    search.connect_search_changed({
+        let list = list.downgrade();
+        move |entry| {
+            let query = entry.text().trim().to_lowercase();
+            let mut any = false;
+            for (row, page) in &rows {
+                let words = format!(
+                    "{} {} {}",
+                    page.title.to_lowercase(),
+                    page.keywords,
+                    page.id
+                );
+                let visible = query.split_whitespace().all(|word| words.contains(word));
+                row.set_visible(visible);
+                any |= visible;
+            }
+            if let Some(list) = list.upgrade() {
+                list.invalidate_headers();
+            }
+            empty.set_visible(!any);
+        }
+    });
 
     let split = adw::NavigationSplitView::builder()
-        .sidebar(&sidebar_page)
-        .content(&content_page)
-        .min_sidebar_width(220.0)
+        .sidebar(
+            &adw::NavigationPage::builder()
+                .title("Einstellungen")
+                .child(&sidebar)
+                .build(),
+        )
+        .content(
+            &adw::NavigationPage::builder()
+                .title("Einstellung")
+                .child(&toasts)
+                .build(),
+        )
+        .min_sidebar_width(208.0)
+        .max_sidebar_width(240.0)
         .build();
 
-    let built: Rc<RefCell<Vec<&'static str>>> = Rc::default();
     list.connect_row_selected({
-        let split = split.clone();
+        let split = split.downgrade();
         move |_, row| {
             let Some(row) = row else { return };
             let id = row.widget_name();
             let Some(page) = PAGES.iter().find(|p| p.id == id.as_str()) else {
                 return;
             };
-            if !built.borrow().contains(&page.id) {
+            if stack.child_by_name(page.id).is_none() {
                 stack.add_named(&(page.build)(), Some(page.id));
-                built.borrow_mut().push(page.id);
             }
             stack.set_visible_child_name(page.id);
-            content_page.set_title(page.title);
-            split.set_show_content(true);
+            title.set_label(page.title);
+            summary.set_label(page.summary);
+            if let Some(split) = split.upgrade() {
+                split.set_show_content(true);
+            }
+        }
+    });
+    list.connect_row_activated({
+        let split = split.downgrade();
+        move |list, row| {
+            list.select_row(Some(row));
+            if let Some(split) = split.upgrade() {
+                split.set_show_content(true);
+            }
+        }
+    });
+    search.connect_activate({
+        let list = list.downgrade();
+        move |_| {
+            let Some(list) = list.upgrade() else { return };
+            let mut index = 0;
+            while let Some(row) = list.row_at_index(index) {
+                if row.is_visible() {
+                    row.activate();
+                    break;
+                }
+                index += 1;
+            }
         }
     });
 
+    let header = adw::HeaderBar::builder()
+        .title_widget(&adw::WindowTitle::new("Einstellungen", ""))
+        .css_classes(["aco-titlebar"])
+        .build();
+    let back = gtk::Button::builder()
+        .icon_name("go-previous-symbolic")
+        .tooltip_text("Zurück zur Übersicht")
+        .build();
+    header.pack_start(&back);
+    back.connect_clicked({
+        let split = split.downgrade();
+        move |_| {
+            if let Some(split) = split.upgrade() {
+                split.set_show_content(false);
+            }
+        }
+    });
+    let update_back = {
+        let back = back.downgrade();
+        move |split: &adw::NavigationSplitView| {
+            if let Some(back) = back.upgrade() {
+                back.set_visible(split.is_collapsed() && split.shows_content());
+            }
+        }
+    };
+    update_back(&split);
+    split.connect_collapsed_notify(update_back.clone());
+    split.connect_show_content_notify(update_back);
+
+    let layout = adw::ToolbarView::new();
+    layout.add_top_bar(&header);
+    layout.set_content(Some(&split));
     let window = adw::ApplicationWindow::builder()
         .application(app)
         .title("Einstellungen")
-        .default_width(980)
+        .default_width(960)
         .default_height(700)
-        .content(&split)
+        .width_request(360)
+        .height_request(360)
+        .css_classes(["aco-workspace"])
+        .content(&layout)
         .build();
 
-    // Narrow windows show one pane at a time, like the phone layout.
     let breakpoint = adw::Breakpoint::new(adw::BreakpointCondition::new_length(
         adw::BreakpointConditionLengthType::MaxWidth,
         640.0,
@@ -191,23 +367,48 @@ pub fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
     breakpoint.add_setter(&split, "collapsed", Some(&true.to_value()));
     window.add_breakpoint(breakpoint);
 
-    if let Some(first) = list.row_at_index(0) {
-        list.select_row(Some(&first));
-    }
-    SHELL.with(|shell| *shell.borrow_mut() = Some(Rc::new(Shell { list })));
+    let find = gio::SimpleAction::new("find", None);
+    find.connect_activate({
+        let search = search.downgrade();
+        let split = split.downgrade();
+        move |_, _| {
+            if let (Some(split), Some(search)) = (split.upgrade(), search.upgrade()) {
+                if split.is_collapsed() {
+                    split.set_show_content(false);
+                }
+                search.grab_focus();
+                search.select_region(0, -1);
+            }
+        }
+    });
+    window.add_action(&find);
+    app.set_accels_for_action("win.find", &["<Primary>f"]);
+
+    SHELL.replace(Some(Shell {
+        list: list.downgrade(),
+        search: search.downgrade(),
+    }));
+    select("appearance");
+    split.set_show_content(false);
     window
 }
 
 /// Switch to the page with this id (unknown ids are ignored).
-pub fn select(_window: &gtk::Window, id: &str) {
-    SHELL.with(|shell| {
-        let Some(shell) = shell.borrow().clone() else {
+pub fn select(id: &str) {
+    SHELL.with_borrow(|shell| {
+        let Some(shell) = shell else { return };
+        let (Some(list), Some(search)) = (shell.list.upgrade(), shell.search.upgrade()) else {
             return;
         };
-        if let Some(index) = PAGES.iter().position(|p| p.id == id) {
-            if let Some(row) = shell.list.row_at_index(index as i32) {
-                shell.list.select_row(Some(&row));
+        let mut index = 0;
+        while let Some(row) = list.row_at_index(index) {
+            if row.widget_name() == id {
+                search.set_text("");
+                row.set_visible(true);
+                row.activate();
+                break;
             }
+            index += 1;
         }
     });
 }
