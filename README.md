@@ -16,12 +16,13 @@ desktop and follows profile, light/dark and accent automatically.
 | Mitteilungen | Do not disturb, notification centre |
 | Bildschirmfotos | Clipboard, folder or both; the folder; open the editor or not; preview notification |
 | Energie | Battery charge, time left, draw, health; energy mode |
+| Date & time | 24/12-hour clock for the whole desktop (`aco-theme clock`), time zone with search and automatic time (systemd-timedated over D-Bus; the polkit agent asks for the administrator password) |
 | System | Device, system, processor, memory, graphics; copy a report |
 
 ```bash
 aco-settings              # Super + I, the Arch menu, the control centre
 aco-settings displays     # open a page directly: network bluetooth sound displays appearance
-                          # wallpaper windows default-apps notifications screenshots power about
+                          # wallpaper windows default-apps notifications screenshots power date-time about
 ```
 
 The sidebar groups settings by connections, workspace and device. Press Ctrl+F to focus the search field,
