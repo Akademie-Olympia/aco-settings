@@ -4,6 +4,7 @@
 mod about;
 mod appearance;
 mod bluetooth;
+mod date_time;
 mod default_apps;
 mod displays;
 mod network;
@@ -129,6 +130,15 @@ const PAGES: &[Page] = &[
         summary: "Akkustand prüfen und Energieprofil wählen.",
         keywords: "akku batterie strom leistung",
         build: power::build,
+    },
+    Page {
+        id: "date-time",
+        section: "Gerät",
+        title: "Date & time",
+        icon: "preferences-system-time-symbolic",
+        summary: "Clock format, time zone and automatic time.",
+        keywords: "datum uhrzeit zeit zeitzone stunden 24 12 ntp clock time zone format date",
+        build: date_time::build,
     },
     Page {
         id: "about",

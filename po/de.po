@@ -105,3 +105,66 @@ msgstr "Standard-Apps"
 #. dynamic: page title and summary (pages/mod.rs)
 msgid "Choose which apps open links, folders, music, videos, pictures and documents."
 msgstr "Festlegen, welche Apps Links, Ordner, Musik, Videos, Bilder und Dokumente öffnen."
+
+msgid "24-hour time"
+msgstr "24-Stunden-Format"
+
+msgid "City or region"
+msgstr "Stadt oder Region"
+
+msgid "Clock"
+msgstr "Uhr"
+
+msgid "Clocks show {}-hour time now"
+msgstr "Uhren zeigen jetzt das {}-Stunden-Format"
+
+msgid "From the internet; not synchronised yet"
+msgstr "Aus dem Internet; noch nicht abgeglichen"
+
+msgid "From the internet; synchronised"
+msgstr "Aus dem Internet; abgeglichen"
+
+msgid "No time service is installed (systemd-timesyncd)"
+msgstr "Kein Zeitdienst installiert (systemd-timesyncd)"
+
+msgid "No answer from the password prompt; nothing was changed."
+msgstr "Keine Antwort von der Passwortabfrage; nichts wurde geändert."
+
+msgid "Not allowed: the administrator password is needed (or the request was cancelled)."
+msgstr "Nicht erlaubt: Dafür ist das Administratorpasswort nötig (oder die Anfrage wurde abgebrochen)."
+
+msgid "Now"
+msgstr "Jetzt"
+
+msgid "Off: the computer keeps its own time"
+msgstr "Aus: Der Rechner führt seine eigene Zeit"
+
+msgid "Set the time automatically"
+msgstr "Zeit automatisch einstellen"
+
+msgid "The bar, lock screen, login screen and apps; off shows AM and PM"
+msgstr "Leiste, Sperrbildschirm, Anmeldung und Apps; aus zeigt AM und PM"
+
+msgid "These are settings of the whole computer; changing them asks for the administrator password."
+msgstr "Das sind Einstellungen des ganzen Rechners; Änderungen fragen nach dem Administratorpasswort."
+
+msgid "Time zone"
+msgstr "Zeitzone"
+
+msgid "Time zone and time"
+msgstr "Zeitzone und Uhrzeit"
+
+msgid "Time zone: {}"
+msgstr "Zeitzone: {}"
+
+msgid "Unknown"
+msgstr "Unbekannt"
+
+#. dynamic: page title and summary (pages/mod.rs)
+msgid "Date & time"
+msgstr "Datum & Uhrzeit"
+
+#. dynamic: page title and summary (pages/mod.rs)
+msgid "Clock format, time zone and automatic time."
+msgstr "Uhrzeitformat, Zeitzone und automatische Uhrzeit."
+
