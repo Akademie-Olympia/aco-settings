@@ -12,6 +12,7 @@ desktop and follows profile, light/dark and accent automatically.
 | Darstellung | Profile (ACO, Graphit, Kühl, Warm), light/dark, accent colour, transparency, menu bar text and tint |
 | Hintergrundbild | Every wallpaper as a preview tile |
 | Fenster | Tile or float new windows |
+| Default apps | Which app opens links, mail, calendar files, folders, music, videos, pictures, PDFs, text and archives; "Use the ACO apps" sets the ACO apps where installed. Written through GIO to `~/.config/mimeapps.list` (aco-hypr's `defaults.sh` only fills what is missing there) |
 | Mitteilungen | Do not disturb, notification centre |
 | Bildschirmfotos | Clipboard, folder or both; the folder; open the editor or not; preview notification |
 | Energie | Battery charge, time left, draw, health; energy mode |
@@ -20,12 +21,17 @@ desktop and follows profile, light/dark and accent automatically.
 ```bash
 aco-settings              # Super + I, the Arch menu, the control centre
 aco-settings displays     # open a page directly: network bluetooth sound displays appearance
-                          # wallpaper windows notifications screenshots power about
+                          # wallpaper windows default-apps notifications screenshots power about
 ```
 
 The sidebar groups settings by connections, workspace and device. Press Ctrl+F to focus the search field,
 type a page name or a term such as `Skalierung`, then press Enter to open the first result.
 At narrow widths, use the back button to return to the sidebar.
+
+## Languages
+
+The app is moving to English with translations from PO files (`po/de.po`, aco-common `i18n`); pages that are not
+converted yet still show German text.
 
 ## Design
 
