@@ -18,6 +18,7 @@ use gtk::{gio, glib};
 const APP_ID: &str = "org.aco.Settings";
 
 fn main() -> glib::ExitCode {
+    aco_common::i18n::init("aco-settings", &[("de", include_str!("../po/de.po"))]);
     let app = adw::Application::builder()
         .application_id(APP_ID)
         .flags(gio::ApplicationFlags::HANDLES_COMMAND_LINE)
