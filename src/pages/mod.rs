@@ -4,6 +4,7 @@
 mod about;
 mod appearance;
 mod bluetooth;
+mod default_apps;
 mod displays;
 mod network;
 mod notifications;
@@ -15,6 +16,7 @@ mod windows;
 
 use std::cell::RefCell;
 
+use aco_common::i18n::tr;
 use adw::prelude::*;
 use gtk::{gio, glib};
 
@@ -82,6 +84,15 @@ const PAGES: &[Page] = &[
         summary: "Festlegen, wie neue Fenster angeordnet werden.",
         keywords: "kacheln tiling schwebend floating",
         build: windows::build,
+    },
+    Page {
+        id: "default-apps",
+        section: "Arbeitsplatz",
+        title: "Default apps",
+        icon: "application-x-executable-symbolic",
+        summary: "Choose which apps open links, folders, music, videos, pictures and documents.",
+        keywords: "standard apps programme öffnen mit browser mail default applications open with mime",
+        build: default_apps::build,
     },
     Page {
         id: "sound",
@@ -183,7 +194,7 @@ pub fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
     for page in PAGES {
         let row_box = gtk::Box::builder().spacing(10).build();
         row_box.append(&gtk::Image::from_icon_name(page.icon));
-        row_box.append(&gtk::Label::builder().label(page.title).xalign(0.0).build());
+        row_box.append(&gtk::Label::builder().label(tr(page.title)).xalign(0.0).build());
         let row = gtk::ListBoxRow::builder()
             .child(&row_box)
             .name(page.id)
@@ -240,8 +251,9 @@ pub fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
             let mut any = false;
             for (row, page) in &rows {
                 let words = format!(
-                    "{} {} {}",
+                    "{} {} {} {}",
                     page.title.to_lowercase(),
+                    tr(page.title).to_lowercase(),
                     page.keywords,
                     page.id
                 );
@@ -285,8 +297,8 @@ pub fn build_window(app: &adw::Application) -> adw::ApplicationWindow {
                 stack.add_named(&(page.build)(), Some(page.id));
             }
             stack.set_visible_child_name(page.id);
-            title.set_label(page.title);
-            summary.set_label(page.summary);
+            title.set_label(&tr(page.title));
+            summary.set_label(&tr(page.summary));
             if let Some(split) = split.upgrade() {
                 split.set_show_content(true);
             }

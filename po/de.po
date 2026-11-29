@@ -1,0 +1,107 @@
+# German translations of ACO Settings (pages not yet in English keep their German source text).
+msgid ""
+msgstr ""
+"Project-Id-Version: aco-settings\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "ACO apps"
+msgstr "ACO-Apps"
+
+msgid "Archives"
+msgstr "Archive"
+
+msgid "Audio files"
+msgstr "Audiodateien"
+
+msgid "Calendar"
+msgstr "Kalender"
+
+msgid "Email"
+msgstr "E-Mail"
+
+msgid "Email addresses (mailto links)"
+msgstr "E-Mail-Adressen (mailto-Links)"
+
+msgid "Files, Music, Video, Images, PDF and Editor where they are installed"
+msgstr "Dateien, Musik, Video, Bilder, PDF und Editor, soweit installiert"
+
+msgid "Films and clips"
+msgstr "Filme und Clips"
+
+msgid "Folders"
+msgstr "Ordner"
+
+msgid "Invitations and calendar files"
+msgstr "Einladungen und Kalenderdateien"
+
+msgid "Links and web pages"
+msgstr "Links und Webseiten"
+
+msgid "Music"
+msgstr "Musik"
+
+msgid "No suitable app is installed"
+msgstr "Keine passende App installiert"
+
+msgid "Not changed: {}"
+msgstr "Nicht geändert: {}"
+
+msgid "Not chosen"
+msgstr "Nicht gewählt"
+
+msgid "Open with"
+msgstr "Öffnen mit"
+
+msgid "PDF documents"
+msgstr "PDF-Dokumente"
+
+msgid "PDF files"
+msgstr "PDF-Dateien"
+
+msgid "Photos and images"
+msgstr "Fotos und Bilder"
+
+msgid "Pictures"
+msgstr "Bilder"
+
+msgid "Plain text and Markdown"
+msgstr "Reiner Text und Markdown"
+
+msgid "Text"
+msgstr "Text"
+
+msgid "The ACO apps are the default for {} kinds of files now"
+msgstr "Die ACO-Apps sind jetzt Standard für {} Dateiarten"
+
+msgid "The file manager"
+msgstr "Der Dateimanager"
+
+msgid "Use the ACO apps"
+msgstr "ACO-Apps verwenden"
+
+msgid "Videos"
+msgstr "Videos"
+
+msgid "Web browser"
+msgstr "Webbrowser"
+
+msgid "Which app opens a file or link when you double-click it or open it from another app."
+msgstr "Welche App eine Datei oder einen Link öffnet, per Doppelklick oder aus einer anderen App."
+
+msgid "ZIP, TAR, 7Z and RAR (the file manager also unpacks them itself)"
+msgstr "ZIP, TAR, 7Z und RAR (der Dateimanager entpackt sie auch selbst)"
+
+msgid "{} is now the default for {}"
+msgstr "{} ist jetzt Standard für {}"
+
+#. dynamic: page title and summary (pages/mod.rs)
+msgid "Default apps"
+msgstr "Standard-Apps"
+
+#. dynamic: page title and summary (pages/mod.rs)
+msgid "Choose which apps open links, folders, music, videos, pictures and documents."
+msgstr "Festlegen, welche Apps Links, Ordner, Musik, Videos, Bilder und Dokumente öffnen."

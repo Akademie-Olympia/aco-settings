@@ -3,9 +3,19 @@
 version = 4
 
 [[package]]
+name = "aco-common"
+version = "0.1.0"
+source = "git+https://github.com/Akademie-Olympia/aco-common.git#4332dc8efd490df2a58affa67f99a83b68a2242c"
+dependencies = [
+ "gtk4",
+ "libadwaita",
+]
+
+[[package]]
 name = "aco-settings"
 version = "0.1.0"
 dependencies = [
+ "aco-common",
  "gtk4",
  "libadwaita",
  "serde_json",
